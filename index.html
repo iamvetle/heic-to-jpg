@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>HEIC to JPG Converter</title>
+		<script src="https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js"></script>
+	</head>
+	<body
+		style="
+			font-family: sans-serif;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			margin-top: 50px;
+		"
+	>
+		<h1>HEIC → JPG Converter</h1>
+		<input type="file" id="fileInput" accept="image/heic" multiple />
+		<div id="output" style="margin-top: 20px"></div>
+
+		<script>
+			const fileInput = document.getElementById("fileInput");
+			const output = document.getElementById("output");
+
+			fileInput.addEventListener("change", async (event) => {
+				output.innerHTML = ""; // Clear previous results
+				const files = event.target.files;
+				for (const file of files) {
+					try {
+						const resultBlob = await heic2any({
+							blob: file,
+							toType: "image/jpeg",
+							quality: 0.8,
+						});
+
+						// Create a download link for the converted file
+						const downloadLink = document.createElement("a");
+						downloadLink.href = URL.createObjectURL(resultBlob);
+						downloadLink.download = file.name.replace(
+							/\.heic$/i,
+							".jpg"
+						);
+						downloadLink.innerText = `Download ${downloadLink.download}`;
+						downloadLink.style.display = "block";
+						downloadLink.style.margin = "10px 0";
+
+						// Optionally display preview
+						const imgPreview = document.createElement("img");
+						imgPreview.src = downloadLink.href;
+						imgPreview.style.maxWidth = "200px";
+						imgPreview.style.display = "block";
+						imgPreview.style.marginBottom = "10px";
+
+						output.appendChild(imgPreview);
+						output.appendChild(downloadLink);
+					} catch (err) {
+						console.error("Conversion failed", err);
+						const errorMsg = document.createElement("p");
+						errorMsg.innerText = `Failed to convert ${file.name}`;
+						errorMsg.style.color = "red";
+						output.appendChild(errorMsg);
+					}
+				}
+			});
+		</script>
+	</body>
+</html>
